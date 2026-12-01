@@ -20,7 +20,7 @@ if (!SKIP) {
 const def = await zhc.findByDevice(dev);
 
 // Run every fromZigbee converter of the definition over one report; merge what they publish.
-function publish(data) {
+function publish(data, state = {}) {
     const msg = {
         type: "attributeReport",
         cluster: "customSonoffTrvzb",
@@ -36,14 +36,25 @@ function publish(data) {
         const types = Array.isArray(c.type) ? c.type : [c.type];
         if (c.cluster !== "customSonoffTrvzb" || !types.includes("attributeReport")) continue;
         n++;
-        Object.assign(out, c.convert(def, msg, () => {}, {}, { device: dev, state: {}, logger: console }) ?? {});
+        Object.assign(out, c.convert(def, msg, () => {}, {}, { device: dev, state, logger: console }) ?? {});
     }
     assert.ok(n > 0, "no customSonoffTrvzb converter inspected (fail closed)");
     return out;
 }
 
-test("TRVZB temporaryModeTemp=0 (no timer target) is NOT published", () => {
+test("TRVZB temporaryModeTemp=0 (no timer target) is published as null, never 0", () => {
     const out = publish({ temporaryModeTemp: 0 });
+    assert.ok("timer_mode_target_temp" in out, "property missing");
+    assert.strictEqual(out.timer_mode_target_temp, null, `published ${JSON.stringify(out)}`);
+});
+
+test("a stale 0 in the state cache is overwritten by the next report of ANY attribute", () => {
+    const out = publish({ temporaryModeTime: 600 }, { timer_mode_target_temp: 0 });
+    assert.strictEqual(out.timer_mode_target_temp, null, `published ${JSON.stringify(out)}`);
+});
+
+test("a cached non-zero target is not touched by an unrelated report", () => {
+    const out = publish({ temporaryModeTime: 600 }, { timer_mode_target_temp: 21.5 });
     assert.ok(!("timer_mode_target_temp" in out), `published ${JSON.stringify(out)}`);
 });
 
@@ -53,7 +64,7 @@ test("TRVZB temporaryModeTemp=2150 (21.5 degC) IS published (timer target still 
 
 test("a report that carries 0 next to other attributes keeps the others", () => {
     const out = publish({ temporaryModeTemp: 0, temporaryModeTime: 600 });
-    assert.ok(!("timer_mode_target_temp" in out));
+    assert.strictEqual(out.timer_mode_target_temp, null);
     assert.equal(out.temporary_mode_duration, 10);
 });
 
