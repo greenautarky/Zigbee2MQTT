@@ -1,3 +1,8 @@
+## 2.12.1-13
+
+- **TRVZB timer converter: `timer_mode_target_temp=0` no longer floods the log (Odoo #2121).** A GA external converter (`ga-trvzb-timer-target-zero.mjs`, installed like the other GA converters) handles the value 0 that the SONOFF TRVZB reports in timer mode. Other devices resolve exactly as before; fixtures check this against the pinned zigbee-herdsman-converters.
+- **Publish gate (immutability).** The publish workflow refuses to rebuild a version that already exists in the registry, so a version names exactly one build. No runtime change.
+
 ## 2.12.1-12
 
 - **GA external converters, starting with the TS0014 on/off countdown (Odoo #1934, KB #354).** The add-on now ships device converters under `/ga-converters`. At start it installs them into `<data_path>/external_converters/`, which Zigbee2MQTT 2.x loads.
