@@ -28,4 +28,5 @@ done
 [ "$n" -gt 0 ] || { echo "FAIL: no converter in common/ga-converters"; exit 1; }
 cp "$here/converters.test.mjs" "$work/"
 cd "$work"   # ESM resolution of zigbee-herdsman-converters starts here
-GA_STAGE="$work/stage" GA_FIXTURES="$here/fixtures.json" node --test "$work/converters.test.mjs"
+cp "$here/trvzb-timer.test.mjs" "$work/"
+GA_STAGE="$work/stage" GA_FIXTURES="$here/fixtures.json" node --test "$work/converters.test.mjs" "$work/trvzb-timer.test.mjs"
