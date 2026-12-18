@@ -1,3 +1,13 @@
+## 2.14.4-1
+
+- **Zigbee2MQTT 2.12.1 -> 2.14.4** (CANDIDATE for BOSv1.6.3, Odoo #2379, WP1 of #2378). Upstream stable. Locks zigbee-herdsman **11.3.0** (was 10.6.1; 11.0.0 is a breaking "unified transport" rewrite), zigbee-herdsman-converters **26.139.0** (was 26.76.0) and the zigbee2mqtt-windfront 2.15.5 frontend (was 2.12.0). The N68 review of every Zigbee2MQTT, herdsman and converters release in between is in the pull request ("Upstream changes reviewed").
+- **New device definition: SONOFF TP-WGZBA** (thermostat panel) is supported by the pinned converters (it was not in 26.76.0). Firmware gates for its newer features (>= 1.0.6) arrive with converters >= 26.140; they are NOT in this build.
+- **GA herdsman patch (#1221, NWK frame-counter guard)** re-reviewed for herdsman 11.3.0: anchor unchanged and unique, guard and seam tests green on 11.3.0 (red proof on unpatched herdsman: 14/14 fail). The patch still fails the build on any other herdsman version.
+- **GA external converters** unchanged. The TRVZB converter (#2121) stays: converters 26.139.0 drops a fresh `temporaryModeTemp=0` itself, but only the GA converter also clears a `0` already in the state cache (upstream's own fix for that is converters 26.143.0). Fixtures now also guard S26R2ZB, TP-WGZBA, SNZB-03 and SNZB-04 against accidental changes.
+- **Build:** the `--no-optional` flag is dropped from the build-stage `pnpm install` (TypeScript 7 compiles with a native binary delivered as an optional package; upstream did the same). aarch64 and amd64 move to the Alpine 3.24 base (Node 24), in step with upstream. armv7 stays on Alpine 3.21 (Node 22.23.5; the Node floor for CVE-2026-111497 is enforced at build time: 22.23.4 on armv7, 24.22.1 elsewhere).
+- **Behaviour changes to know about:** TRVZB `temperature_sensor_select` options are now `local_temperature` / `remote_temperature` / `remote_source_offline` (were `internal` / `external` / `external_2` / `external_3`); `screen_orientation` is a new TRVZB setting; Zigbee2MQTT republishes retained messages on MQTT reconnect; the frontend is served by `srvx` instead of `express`. No configuration migration: `configuration.yaml` stays at version 5.
+- **Deprecation:** upstream ends 32-bit support when Node 22 reaches end of life (April 2027). 2.14.x is the last line we can expect to build for armv7 without our own Node.
+
 ## 2.12.1-13
 
 - **TRVZB timer converter: `timer_mode_target_temp=0` no longer floods the log (Odoo #2121).** A GA external converter (`ga-trvzb-timer-target-zero.mjs`, installed like the other GA converters) handles the value 0 that the SONOFF TRVZB reports in timer mode. Other devices resolve exactly as before; fixtures check this against the pinned zigbee-herdsman-converters.

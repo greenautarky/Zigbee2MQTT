@@ -11,8 +11,16 @@ ARG TEMPIO_VERSION=2026.07.0
 # helper binary they carry are frozen at that date. `apk upgrade` moves every
 # package to the current release of the same Alpine branch; tempio is replaced
 # by a current upstream release, verified against a pinned sha256 per arch.
-RUN apk upgrade --no-cache && \
-    apk add --no-cache socat tini nodejs eudev && \
+#
+# Node.js floor (CVE-2026-111497, Brotli decoder OOB write): the build FAILS instead of
+# shipping an affected Node. Fixed in 22.23.4 (armv7, Alpine 3.21 = Node 22) and
+# 24.22.1 (aarch64/amd64, Alpine 3.24 = Node 24); upstream floors the 24 line the same way.
+RUN case "${BUILD_ARCH}" in \
+      armv7) NODE_FLOOR=22.23.4 ;; \
+      *)     NODE_FLOOR=24.22.1 ;; \
+    esac && \
+    apk upgrade --no-cache && \
+    apk add --no-cache socat tini "nodejs>=${NODE_FLOOR}" eudev && \
     # Validation to confirm that curl is installed in the base image.
     (curl --version || (echo "curl missing" && exit 1)) && \
     case "${BUILD_ARCH}" in \
@@ -50,7 +58,11 @@ RUN apk add --no-cache --virtual .buildtools npm make gcc g++ linux-headers udev
     echo "Installed Zigbee2MQTT @ version $(cat /app/dist/.hash)" && \
     cd /app && \
     npm install -g $(jq -r '.packageManager' package.json) && \
-    pnpm install --frozen-lockfile --no-optional --unsafe-perm && \
+    # No --no-optional here (2.14.x): the build compiler is TypeScript 7, whose native
+    # `tsc` binary ships as an OPTIONAL platform package (@typescript/typescript-linux-arm
+    # for armv7). Without optional deps `pnpm run build` has no compiler. Upstream dropped
+    # the flag for the same reason. The --prod install below keeps it.
+    pnpm install --frozen-lockfile --unsafe-perm && \
     pnpm run build && \
     rm -rf node_modules && \
     pnpm install --frozen-lockfile --no-optional --unsafe-perm --prod && \

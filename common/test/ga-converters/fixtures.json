@@ -45,6 +45,26 @@
       "modelID": "SNZB-02D",
       "manufacturerName": "SONOFF",
       "why": "room sensor"
+    },
+    {
+      "modelID": "S26R2ZB",
+      "manufacturerName": "SONOFF",
+      "why": "smart plug (S26R2ZB)"
+    },
+    {
+      "modelID": "TP-WGZBA",
+      "manufacturerName": "SONOFF",
+      "why": "thermostat panel pilot (Odoo #2378); fails if the pinned zhc has no definition (zhc < 26.1xx)"
+    },
+    {
+      "modelID": "SNZB-03",
+      "manufacturerName": "SONOFF",
+      "why": "motion sensor"
+    },
+    {
+      "modelID": "SNZB-04",
+      "manufacturerName": "SONOFF",
+      "why": "door/window sensor"
     }
   ]
 }
