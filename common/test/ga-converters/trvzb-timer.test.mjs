@@ -42,10 +42,13 @@ function publish(data, state = {}) {
     return out;
 }
 
-test("TRVZB temporaryModeTemp=0 (no timer target) is published as null, never 0", () => {
+// zhc >= 26.9x (locked by Zigbee2MQTT 2.14.x) drops the 0 itself (property absent); with the GA
+// converter it is null. Either is fine for Home Assistant. 0 must never be published.
+const NO_TARGET = (v) => v === null || v === undefined;
+
+test("TRVZB temporaryModeTemp=0 (no timer target) is never published as 0", () => {
     const out = publish({ temporaryModeTemp: 0 });
-    assert.ok("timer_mode_target_temp" in out, "property missing");
-    assert.strictEqual(out.timer_mode_target_temp, null, `published ${JSON.stringify(out)}`);
+    assert.ok(NO_TARGET(out.timer_mode_target_temp), `published ${JSON.stringify(out)}`);
 });
 
 test("a stale 0 in the state cache is overwritten by the next report of ANY attribute", () => {
@@ -64,7 +67,7 @@ test("TRVZB temporaryModeTemp=2150 (21.5 degC) IS published (timer target still 
 
 test("a report that carries 0 next to other attributes keeps the others", () => {
     const out = publish({ temporaryModeTemp: 0, temporaryModeTime: 600 });
-    assert.strictEqual(out.timer_mode_target_temp, null);
+    assert.ok(NO_TARGET(out.timer_mode_target_temp), `published ${JSON.stringify(out)}`);
     assert.equal(out.temporary_mode_duration, 10);
 });
 

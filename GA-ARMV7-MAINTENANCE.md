@@ -133,6 +133,22 @@ back.
 5. Roll via the add-on store pin (`vibe_addons` in `ha-operating-system`) — the
    iHost addon slug is `99f1cad4_ga_zigbee2mqtt`.
 
+## 2.14.4-1 candidate (2026-12-18, Odoo #2379) — what changed for armv7
+
+- Z2M 2.14.4 builds with **TypeScript 7** (native `tsc`, delivered as the OPTIONAL package
+  `@typescript/typescript-linux-arm` on armv7). The build-stage `pnpm install` therefore no
+  longer uses `--no-optional` (upstream dropped it too). The `--prod` install keeps it.
+- armv7 stays on **armv7-base:3.21 (Node 22.23.5)**. Alpine 3.21 reached end of support on
+  **2026-11-01** (alpinelinux.org/releases.json), so it gets no further package fixes;
+  `armv7-base:3.22` exists (Node 22.24.0, supported until 2027-05-01) and is the next step,
+  to be taken only after a green armv7 CI run and a canary. `armv7-base:3.23/3.24` do not exist.
+- Node floor for CVE-2026-111497 (Brotli decoder, fixed in 22.23.4 / 24.22.1) is enforced in
+  `common/Dockerfile` per arch; the build fails if Alpine cannot supply it.
+- **Deprecation (upstream, 2.14.3):** 32-bit support ends when Node 22 reaches end of life
+  (April 2027); Node 24 has no official 32-bit builds. 2.14.x is the last Z2M line we can rely on
+  for armv7. Plan the iHost/armv7 answer before then (own Node build, or retire armv7 Z2M).
+- The herdsman patch (#1221) pins **zigbee-herdsman 11.3.0** now. A new herdsman = a new review.
+
 ## Current state (2026-07-16)
 
 | arch | Z2M version | notes |

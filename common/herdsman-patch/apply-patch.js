@@ -12,7 +12,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const EXPECTED_VERSION = "10.6.1";
+const EXPECTED_VERSION = "11.3.0";
 const ANCHOR = 'logger_1.logger.info("[INIT TC] Adapter network matches config.", NS);';
 const MARKER = "/* GA-PATCH #1221 */";
 const CALL = `${MARKER} await require("./gaNwkCounterGuard").guardNwkFrameCounter({ ezsp: this.ezsp, backup, logger: logger_1.logger, ns: NS, slOk: enums_1.SLStatus.OK });`;
